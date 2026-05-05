@@ -89,7 +89,7 @@ graph TD
     subgraph Core Logic Layer
         Main["main.js<br>(App Bootstrap & Controller)"]
         AppState[("AppState.js<br>(Singleton Global State)")]
-        EventBus{{"EventBus.js<br>(Pub/Sub Communication)"}}
+        EventBus[s26]
         History["History.js<br>(Command Pattern Undo/Redo)"]
     end
 
@@ -116,28 +116,48 @@ graph TD
         ExportManager["ExportManager.js<br>(PNG Extraction)"]
     end
 
-    %% Connections
+    %% Connections - DOM to Core
     DOM <--> Main
     CSS --> DOM
+
+    %% Connections - Core
     Main --> AppState
     Main --> EventBus
     Main --> History
-    EventBus <..> Controls2D
-    EventBus <..> Controls3D
-    EventBus <..> MatrixPanel
-    EventBus <..> Canvas2D
-    EventBus <..> Scene3D
+
+    %% EventBus driving the subsystems (Decoupling)
+    EventBus <--> Controls2D
+    EventBus <--> Controls3D
+    EventBus <--> MatrixPanel
+    EventBus <--> Canvas2D
+    EventBus <--> Scene3D
+
+    %% 2D Subsystem Flow
     Controls2D -->|Requests Transform| Transform2D
     Transform2D -->|Computes Math| Matrix2D
     Transform2D -->|Updates Vertices| Shape2D
     Transform2D -->|Renders Path| Canvas2D
+
+    %% 3D Subsystem Flow
     Controls3D -->|Requests Transform| Transform3D
     Transform3D -->|Computes Math| Matrix3D
     Transform3D -->|Updates Mesh| Object3D
     Transform3D -->|Renders WebGL| Scene3D
+
+    %% UI Manager assignments
     Main --> TabManager
     Main --> ToastManager
     Main --> ExportManager
+    
+    classDef ui fill:#1e2230,stroke:#00e5ff,stroke-width:2px,color:#e8eaf0;
+    classDef core fill:#151820,stroke:#ff6b35,stroke-width:2px,color:#e8eaf0;
+    classDef math fill:#151820,stroke:#aaff00,stroke-width:2px,color:#e8eaf0;
+    classDef engine fill:#151820,stroke:#aaff00,stroke-width:2px,color:#e8eaf0,stroke-dasharray: 5 5;
+    
+    class DOM,CSS,TabManager,MatrixPanel,ToastManager,ExportManager ui;
+    class Main,AppState,EventBus,History core;
+    class Transform2D,Matrix2D,Shape2D,Transform3D,Matrix3D,Object3D math;
+    class Canvas2D,Scene3D engine;
 ```
 
 ---
