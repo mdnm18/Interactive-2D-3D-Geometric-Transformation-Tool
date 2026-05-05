@@ -1,0 +1,97 @@
+/* Canvas Area Styles */
+.canvas-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+}
+
+/* Axis Labels */
+.axis-label {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  pointer-events: none;
+  background-color: var(--bg-primary);
+  padding: 2px 4px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-subtle);
+  opacity: 0.8;
+}
+
+.label-x-pos {
+  right: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent-orange);
+}
+
+.label-x-neg {
+  left: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.label-y-pos {
+  top: var(--sp-4);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--accent-lime);
+}
+
+.label-y-neg {
+  bottom: var(--sp-4);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Custom Cursor for Drawing Mode */
+.canvas-wrapper.draw-mode canvas {
+  cursor: crosshair;
+}
+
+/* Canvas UI Overlays */
+.badge {
+  position: absolute;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: var(--r-pill);
+  pointer-events: none;
+  font-family: var(--font-ui);
+  z-index: 5;
+}
+
+.badge-original {
+  background-color: rgba(255, 107, 53, 0.2);
+  color: var(--accent-orange);
+  border: 1px solid rgba(255, 107, 53, 0.4);
+}
+
+.badge-transformed {
+  background-color: rgba(0, 229, 255, 0.2);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+}
+
+/* 3D Canvas Overlay Labels (e.g. for Axes) */
+.canvas-label-3d {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+  pointer-events: none;
+  background: transparent;
+  text-shadow: 1px 1px 2px black;
+}

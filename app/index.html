@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive 2D & 3D Transformation Tool</title>
+  
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/matrix-display.css">
+  <link rel="stylesheet" href="css/canvas.css">
+  <link rel="stylesheet" href="css/animations.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div id="toast-container"></div>
+  
+  <div class="app-container">
+    <header class="app-header">
+      <div class="header-brand">
+        <h1>Geometric Transformations</h1>
+      </div>
+      <nav class="header-tabs">
+        <button id="tab-2d" class="tab-btn active">2D Mode</button>
+        <button id="tab-3d" class="tab-btn">3D Mode</button>
+      </nav>
+      <div class="theme-accent-bar"></div>
+    </header>
+
+    <!-- 2D Viewport -->
+    <main id="view-2d" class="view-panel active">
+      <aside class="left-sidebar">
+        <div class="panel-section">
+          <h3>Shape Selection</h3>
+          <select id="shape-select">
+            <option value="triangle">Triangle</option>
+            <option value="rectangle">Rectangle</option>
+            <option value="pentagon">Pentagon</option>
+            <option value="hexagon">Hexagon</option>
+          </select>
+          <button id="reset-shape" class="btn-secondary w-full mt-2">Reset Shape</button>
+          <button id="draw-mode-2d" class="btn-ghost w-full mt-2">✏ Draw Custom Polygon</button>
+        </div>
+
+        <div class="panel-section">
+          <h3>Transformation Mode</h3>
+          <div id="transform-modes" class="radio-group vertical">
+            <label><input type="radio" name="mode2d" value="translation" checked> Translation</label>
+            <label><input type="radio" name="mode2d" value="rotation"> Rotation</label>
+            <label><input type="radio" name="mode2d" value="scaling"> Scaling</label>
+            <label><input type="radio" name="mode2d" value="reflection"> Reflection</label>
+            <label><input type="radio" name="mode2d" value="shear"> Shear</label>
+            <label><input type="radio" name="mode2d" value="composite"> Composite</label>
+          </div>
+        </div>
+
+        <div class="panel-section controls-container">
+          <div id="controls-translation" class="control-panel active">
+            <label>Tx: <span id="tx-val">0</span></label>
+            <input type="range" id="tx" min="-200" max="200" value="0" step="1">
+            <label>Ty: <span id="ty-val">0</span></label>
+            <input type="range" id="ty" min="-200" max="200" value="0" step="1">
+          </div>
+
+          <div id="controls-rotation" class="control-panel hidden">
+            <label>Angle: <span id="angle-val">0</span>°</label>
+            <input type="range" id="angle" min="-180" max="180" value="0" step="1">
+            <fieldset class="pivot-fieldset mt-2">
+              <legend>Pivot Point</legend>
+              <label><input type="radio" name="pivot" value="origin" checked> Origin (0,0)</label>
+              <label><input type="radio" name="pivot" value="centroid"> Shape Centroid</label>
+              <label><input type="radio" name="pivot" value="custom"> Custom</label>
+            </fieldset>
+            <div id="pivot-custom-inputs" class="custom-inputs hidden mt-2">
+              <input type="number" id="pivot-x" placeholder="Pivot X" value="0">
+              <input type="number" id="pivot-y" placeholder="Pivot Y" value="0">
+            </div>
+          </div>
+
+          <div id="controls-scaling" class="control-panel hidden">
+            <label class="checkbox-label"><input type="checkbox" id="uniform-scale" checked> Uniform Scale</label>
+            <label>Sx: <span id="sx-val">1.0</span></label>
+            <input type="range" id="sx" min="0.1" max="3" step="0.05" value="1">
+            <label>Sy: <span id="sy-val">1.0</span></label>
+            <input type="range" id="sy" min="0.1" max="3" step="0.05" value="1" disabled>
+          </div>
+
+          <div id="controls-reflection" class="control-panel hidden">
+            <label>Reflect about:</label>
+            <select id="reflection-axis">
+              <option value="x">X-axis (y = 0)</option>
+              <option value="y">Y-axis (x = 0)</option>
+              <option value="y=x">Line y = x</option>
+              <option value="y=-x">Line y = −x</option>
+            </select>
+          </div>
+
+          <div id="controls-shear" class="control-panel hidden">
+            <label>Shear X (shx): <span id="shx-val">0</span></label>
+            <input type="range" id="shx" min="-2" max="2" step="0.05" value="0">
+            <label>Shear Y (shy): <span id="shy-val">0</span></label>
+            <input type="range" id="shy" min="-2" max="2" step="0.05" value="0">
+          </div>
+
+          <div id="controls-composite" class="control-panel hidden">
+            <p class="hint text-sm text-muted mb-2">Add transforms to the queue below, then click Apply Composite.</p>
+            <div id="composite-queue" class="queue-list mb-2"></div>
+            <select id="composite-add-type">
+              <option value="translation">Translation</option>
+              <option value="rotation">Rotation</option>
+              <option value="scaling">Scaling</option>
+              <option value="reflection">Reflection</option>
+              <option value="shear">Shear</option>
+            </select>
+            <button id="composite-add" class="btn-secondary w-full mt-2">+ Add Step</button>
+            <button id="composite-apply" class="btn-primary w-full mt-2">Apply Composite</button>
+            <button id="composite-clear" class="btn-ghost w-full mt-2">Clear Queue</button>
+          </div>
+        </div>
+
+        <div class="panel-section actions-section">
+          <button id="apply-2d" class="btn-primary w-full">Apply Transform</button>
+          <button id="reset-2d" class="btn-secondary w-full mt-2">Reset Transform</button>
+          <div class="action-row mt-2 flex gap-2">
+            <button id="undo-2d" class="btn-ghost flex-1">↶ Undo</button>
+            <button id="redo-2d" class="btn-ghost flex-1">↷ Redo</button>
+          </div>
+        </div>
+
+        <div class="panel-section options-section">
+          <h3>Options</h3>
+          <label class="checkbox-label"><input type="checkbox" id="show-original" checked> Show Original Shape</label>
+          <label class="checkbox-label"><input type="checkbox" id="show-matrix" checked> Show Matrix</label>
+          <label class="checkbox-label"><input type="checkbox" id="animate-2d"> Animate</label>
+          <button id="export-2d" class="btn-secondary w-full mt-2">Export as PNG</button>
+        </div>
+      </aside>
+
+      <section class="canvas-area">
+        <div class="canvas-wrapper">
+          <canvas id="canvas-2d"></canvas>
+          <div class="axis-label label-x-pos">+X</div>
+          <div class="axis-label label-x-neg">-X</div>
+          <div class="axis-label label-y-pos">+Y</div>
+          <div class="axis-label label-y-neg">-Y</div>
+        </div>
+      </section>
+
+      <aside class="right-sidebar matrix-sidebar">
+        <div class="panel-section">
+          <h3>Transformation Matrix</h3>
+          <div id="matrix-panel-2d" class="matrix-panel-container">
+            <!-- Rendered by MatrixPanel.js -->
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 3D Viewport -->
+    <main id="view-3d" class="view-panel hidden">
+      <aside class="left-sidebar">
+        <div class="panel-section">
+          <h3>Object Selection</h3>
+          <select id="object-select">
+            <option value="cube">Cube</option>
+            <option value="pyramid">Pyramid</option>
+          </select>
+          <button id="reset-3d-object" class="btn-secondary w-full mt-2">Reset Object</button>
+        </div>
+        
+        <div class="panel-section">
+          <h3>Camera Projection</h3>
+          <select id="projection-select">
+            <option value="perspective">Perspective</option>
+            <option value="orthographic">Orthographic (Parallel)</option>
+          </select>
+        </div>
+
+        <div class="panel-section">
+          <h3>Transformation Mode</h3>
+          <div id="transform-modes-3d" class="radio-group vertical">
+            <label><input type="radio" name="mode3d" value="translation" checked> Translation</label>
+            <label><input type="radio" name="mode3d" value="rotation"> Rotation</label>
+            <label><input type="radio" name="mode3d" value="scaling"> Scaling</label>
+          </div>
+        </div>
+
+        <div class="panel-section controls-container">
+          <div id="controls-3d-translation" class="control-panel-3d active">
+            <label>Tx: <span id="tx3-val">0.0</span></label>
+            <input type="range" id="tx3" min="-4" max="4" step="0.1" value="0">
+            <label>Ty: <span id="ty3-val">0.0</span></label>
+            <input type="range" id="ty3" min="-4" max="4" step="0.1" value="0">
+            <label>Tz: <span id="tz3-val">0.0</span></label>
+            <input type="range" id="tz3" min="-4" max="4" step="0.1" value="0">
+          </div>
+
+          <div id="controls-3d-rotation" class="control-panel-3d hidden">
+            <label>Rotate X: <span id="rx-val">0</span>°</label>
+            <input type="range" id="rx" min="-180" max="180" step="1" value="0">
+            <label>Rotate Y: <span id="ry-val">0</span>°</label>
+            <input type="range" id="ry" min="-180" max="180" step="1" value="0">
+            <label>Rotate Z: <span id="rz-val">0</span>°</label>
+            <input type="range" id="rz" min="-180" max="180" step="1" value="0">
+          </div>
+
+          <div id="controls-3d-scaling" class="control-panel-3d hidden">
+            <label class="checkbox-label"><input type="checkbox" id="uniform-scale-3d" checked> Uniform Scale</label>
+            <label>Sx: <span id="sx3-val">1.0</span></label>
+            <input type="range" id="sx3" min="0.2" max="3" step="0.05" value="1">
+            <label>Sy: <span id="sy3-val">1.0</span></label>
+            <input type="range" id="sy3" min="0.2" max="3" step="0.05" value="1" disabled>
+            <label>Sz: <span id="sz3-val">1.0</span></label>
+            <input type="range" id="sz3" min="0.2" max="3" step="0.05" value="1" disabled>
+          </div>
+        </div>
+
+        <div class="panel-section actions-section">
+          <button id="apply-3d" class="btn-primary w-full">Apply Transform</button>
+          <button id="reset-3d" class="btn-secondary w-full mt-2">Reset</button>
+          <div class="action-row mt-2 flex gap-2">
+            <button id="undo-3d" class="btn-ghost flex-1">↶ Undo</button>
+            <button id="redo-3d" class="btn-ghost flex-1">↷ Redo</button>
+          </div>
+        </div>
+
+        <div class="panel-section options-section">
+          <h3>Options</h3>
+          <label class="checkbox-label"><input type="checkbox" id="show-axes" checked> Show Axes (X/Y/Z)</label>
+          <label class="checkbox-label"><input type="checkbox" id="show-grid-3d" checked> Show Grid</label>
+          <label class="checkbox-label"><input type="checkbox" id="show-original-3d" checked> Show Original (Ghost)</label>
+          <label class="checkbox-label"><input type="checkbox" id="animate-3d"> Auto Rotate</label>
+          <button id="export-3d" class="btn-secondary w-full mt-2">Export as PNG</button>
+        </div>
+      </aside>
+
+      <section class="canvas-area">
+        <div id="canvas-3d-wrapper" class="canvas-wrapper">
+          <!-- Three.js will inject its canvas here -->
+        </div>
+      </section>
+
+      <aside class="right-sidebar matrix-sidebar">
+        <div class="panel-section">
+          <h3>Transformation Matrix (4x4)</h3>
+          <div id="matrix-panel-3d" class="matrix-panel-container">
+            <!-- Rendered by MatrixPanel.js -->
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>

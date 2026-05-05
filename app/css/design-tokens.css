@@ -1,0 +1,60 @@
+:root {
+  /* Backgrounds */
+  --bg-primary:    #0a0c10;
+  --bg-surface:    #111318;
+  --bg-elevated:   #1a1d26;
+  --bg-input:      #0f1117;
+
+  /* Accents */
+  --accent-cyan:   #00e5ff;
+  --accent-lime:   #b5ff00;
+  --accent-orange: #ff6b35;
+  --accent-violet: #7c6fff;
+
+  /* Text */
+  --text-primary:  #e2e4ec;
+  --text-muted:    #5a6070;
+  --text-dim:      #3a3f50;
+
+  /* Borders */
+  --border-subtle: rgba(255,255,255,0.06);
+  --border-accent: rgba(0,229,255,0.3);
+
+  /* Shadows */
+  --shadow-card:      0 4px 32px rgba(0,0,0,0.5);
+  --shadow-glow-cyan: 0 0 24px rgba(0,229,255,0.2);
+  --shadow-glow-lime: 0 0 24px rgba(181,255,0,0.15);
+
+  /* Typography */
+  --font-ui:   'Sora', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+
+  /* Font Sizes */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+
+  /* Spacing */
+  --sp-1: 4px;   --sp-2: 8px;   --sp-3: 12px;  --sp-4: 16px;
+  --sp-5: 20px;  --sp-6: 24px;  --sp-8: 32px;  --sp-12: 48px;
+
+  /* Radius */
+  --r-sm: 6px;   --r-md: 10px;  --r-lg: 16px;  --r-pill: 999px;
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:  cubic-bezier(0.4, 0, 1, 1);
+  --t-fast:   150ms;
+  --t-med:    250ms;
+  --t-slow:   400ms;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+}

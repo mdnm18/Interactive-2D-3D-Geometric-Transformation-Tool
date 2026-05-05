@@ -1,0 +1,102 @@
+/* Matrix Panel Styles */
+.matrix-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.matrix-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.matrix-title {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.matrix-subtitle {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.matrix-equation {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.matrix-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+.matrix-grid {
+  display: grid;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  background-color: var(--border-subtle);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+  padding: 2px;
+}
+
+.matrix-3x3 { grid-template-columns: repeat(3, 1fr); }
+.matrix-4x4 { grid-template-columns: repeat(4, 1fr); }
+
+.matrix-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: var(--sp-2);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  transition: color var(--t-fast), background var(--t-fast), transform var(--t-fast);
+}
+
+.matrix-cell.highlight {
+  color: var(--accent-lime);
+  background: rgba(181, 255, 0, 0.08);
+  border: 1px solid rgba(181, 255, 0, 0.2);
+  z-index: 1;
+}
+
+.matrix-cell.flash {
+  animation: flashCell 200ms var(--ease-out);
+}
+
+.point-equation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  background-color: var(--bg-elevated);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* Composite Matrix Display specific */
+.composite-step {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.operator {
+  font-family: var(--font-mono);
+  font-weight: bold;
+  color: var(--text-muted);
+}
